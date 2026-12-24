@@ -45,7 +45,7 @@
   secteur: Pharmaceutique
   domaine: IT / SI / Management
   interet: 4
-  actif: true
+  actif: false
   url: "https://www.careers.jnj.com/en/jobs/?search=&country=&origin=global"
 
 - nom: Groupe ADP
@@ -84,6 +84,7 @@
   interet: 3
   actif: true
   url: "https://ag.wd3.myworkdayjobs.com/fr-FR/Airbus"
+  attendre: "a[data-automation-id='jobTitle']"
 
 - nom: Cadillac F1
   pays: USA
@@ -100,7 +101,7 @@
   secteur: Cloud / CDN / GRC
   domaine: Cloud / Réseau / Cybersécurité
   interet: 3
-  actif: true
+  actif: false
   url: "https://jobs.akamai.com/en/sites/CX_1/jobs?mode=location"
 
 - nom: TSMC
@@ -109,7 +110,7 @@
   secteur: Semiconducteur
   domaine: IT / SI / Management
   interet: 3
-  actif: true
+  actif: false
   url: "https://careers.tsmc.com/en_US/careers/SearchJobs"
 
 - nom: DGFiP

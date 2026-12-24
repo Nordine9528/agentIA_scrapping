@@ -6,55 +6,6 @@ import html as html_lib
 import json
 
 INDICE_URL = re.compile(r"job|offre|emploi|career|position|vacan|poste|requisition", re.I)
-BOUTON = re.compile(r"^(apply|postuler|view|voir|en savoir|learn more|read more|save|details)", re.I)
-
-def signature(lien) -> tuple:
-    chaine = [lien, *list(lien.parents)[:3]]
-    return tuple((b.name, (b.get("class") or [""])[0]) for b in chaine)
-
-def noter_groupe(liens: list) -> float:
-    textes = {l.get_text(" ", strip=True) for l in liens}
-    urls = {l["href"] for l in liens}
-    if min(len(textes), len(urls)) < 3:
-        return 0
-    longueur = min(sum(len(t) for t in textes) / len(textes), 60)
-    bonus = 3 if sum(bool(INDICE_URL.search(u)) for u in urls) > len(urls) / 2 else 1
-    return min(len(textes), len(urls)) * longueur * bonus
-
-def trouver_carte(lien, liens: list):
-    ids = {id(l) for l in liens}
-    carte = lien
-    while carte.parent and sum(id(a) in ids for a in carte.parent.find_all("a")) == 1:
-        carte = carte.parent
-    return carte
-
-def detecter_offres(html: str, url_page: str, entreprise: str) -> list[dict]:
-    soup = BeautifulSoup(html, "html.parser")
-    for zone in soup.select("nav, header, footer, script, style"):
-        zone.decompose()
-    groupes = defaultdict(list)
-    for lien in soup.find_all("a", href=True):
-        texte = lien.get_text(" ", strip=True)
-        if not texte or BOUTON.match(texte):
-            continue
-        if not lien["href"].startswith(("#", "javascript:", "mailto:")):
-            groupes[signature(lien)].append(lien)
-    meilleur = max(groupes.values(), key=noter_groupe, default=[])
-    if noter_groupe(meilleur) == 0:
-        return []
-    offres = {}
-    for lien in meilleur:
-        titre = lien.find(["h2", "h3", "h4"]) or lien
-        url = urljoin(url_page, lien["href"])
-        offres[url] = {
-            "id": url,
-            "entreprise": entreprise,
-            "titre": " ".join(titre.get_text(" ").split()),
-            "infos": trouver_carte(lien, meilleur).get_text(" | ", strip=True),
-            "url": url,
-        }
-    return list(offres.values())
-
 
 SUIVANT = ", ".join([
     "a[rel='next']",
@@ -64,12 +15,85 @@ SUIVANT = ", ".join([
     "button:text-matches('^(next|suivant|load more|show more|voir plus)', 'i')",
 ])
 
+POSTULER = re.compile(r"^(apply|postuler|save|login)", re.I)
+DETAILS = re.compile(r"^(view|see|voir|en savoir|learn more|read more|more|details|détails)", re.I)
+BLOCAGE = re.compile(r"just a moment|access denied|captcha|are you a robot", re.I)
+
+def signature(lien) -> tuple:
+    chaine = [lien, *list(lien.parents)[:3]]
+    return tuple((b.name, (b.get("class") or [""])[0]) for b in chaine)
+
+def trouver_carte(lien, liens: list):
+    urls = {l["href"] for l in liens}
+    carte = lien
+    while carte.parent and len({a.get("href") for a in carte.parent.find_all("a")} & urls) == 1:
+        carte = carte.parent
+    return carte
+
+def trouver_titre(lien, liens: list) -> str:
+    texte = lien.get_text(" ", strip=True)
+    if texte and not DETAILS.match(texte):
+        source = lien.find(["h2", "h3", "h4"]) or lien
+        return " ".join(source.get_text(" ").split())
+    carte = trouver_carte(lien, liens)
+    entete = carte.find(["h2", "h3", "h4", "h5"])
+    if entete and entete.get_text(strip=True):
+        return " ".join(entete.get_text(" ").split())
+    for morceau in carte.stripped_strings:
+        if not DETAILS.match(morceau) and not POSTULER.match(morceau):
+            return " ".join(morceau.split())
+    return ""
+
+def noter_groupe(liens: list) -> float:
+    titres = {trouver_titre(l, liens) for l in liens} - {""}
+    urls = {l["href"] for l in liens}
+    nombre = min(len(titres), len(urls))
+    if nombre < 3:
+        return 0
+    longueur = min(sum(len(t) for t in titres) / len(titres), 60)
+    bonus = 3 if sum(bool(INDICE_URL.search(u)) for u in urls) > len(urls) / 2 else 1
+    return nombre * longueur * bonus
+
+def detecter_offres(html: str, url_page: str, entreprise: str) -> list[dict]:
+    soup = BeautifulSoup(html, "html.parser")
+    for zone in soup.select("nav, header, footer, script, style"):
+        zone.decompose()
+    groupes = defaultdict(list)
+    for lien in soup.find_all("a", href=True):
+        if POSTULER.match(lien.get_text(" ", strip=True)):
+            continue
+        if not lien["href"].startswith(("#", "javascript:", "mailto:")):
+            groupes[signature(lien)].append(lien)
+    meilleur = max(groupes.values(), key=noter_groupe, default=[])
+    if noter_groupe(meilleur) == 0:
+        return []
+    offres = {}
+    for lien in meilleur:
+        titre = trouver_titre(lien, meilleur)
+        url = urljoin(url_page, lien["href"])
+        if not titre or url in offres:
+            continue
+        offres[url] = {
+            "id": url,
+            "entreprise": entreprise,
+            "titre": titre,
+            "infos": trouver_carte(lien, meilleur).get_text(" | ", strip=True),
+            "url": url,
+        }
+    return list(offres.values())
+
+def ouvrir(page, site: dict) -> None:
+    page.goto(site["url"], wait_until="domcontentloaded")
+    if "attendre" in site:
+        page.wait_for_selector(site["attendre"], timeout=30000)
+    page.wait_for_timeout(5000)
+    if BLOCAGE.search(page.title()):
+        raise RuntimeError("le site refuse les robots : " + page.title())
 
 def lister_offres(page, site: dict) -> list[dict]:
     offres = {}
-    page.goto(site["url"], wait_until="domcontentloaded")
+    ouvrir(page, site)
     for numero in range(site.get("pages_max", 5)):
-        page.wait_for_timeout(5000)
         avant = len(offres)
         for offre in detecter_offres(page.content(), page.url, site["nom"]):
             offres[offre["url"]] = offre
@@ -78,6 +102,7 @@ def lister_offres(page, site: dict) -> list[dict]:
         if len(offres) == avant or bouton.count() == 0:
             break
         bouton.first.evaluate("el => el.click()")
+        page.wait_for_timeout(5000)
     return list(offres.values())
 
 
