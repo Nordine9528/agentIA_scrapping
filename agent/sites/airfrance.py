@@ -2,7 +2,7 @@ import re
 from urllib.parse import urljoin
 from bs4 import BeautifulSoup
 from playwright.sync_api import TimeoutError as DelaiDepasse
-from agent.chemins import DEBUG  # agent.chemin si tu as gardé ce nom
+from agent.chemins import DEBUG
 
 BASE = "https://recrutement.airfrance.com"
 URL = BASE + "/offre-de-emploi/liste-toutes-offres.aspx?all=1&mode=list"

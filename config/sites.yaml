@@ -1,0 +1,149 @@
+# actif: true  -> le site est scrapé
+# actif: false -> le site est ignoré (en panne ou à corriger)
+# suivant      -> facultatif, sélecteur CSS du bouton "page suivante"
+
+- nom: Mercedes F1 Team
+  pays: Royaume-Uni
+  ville: Brackley
+  secteur: Sport automobile
+  domaine: IT / Data & Software (télémétrie)
+  interet: 5
+  actif: true
+  url: "https://www.mercedesamgf1.com/careers/vacancies"
+
+- nom: McLaren F1
+  pays: Royaume-Uni
+  ville: Woking
+  secteur: Sport automobile
+  domaine: IT / Data & Software
+  interet: 5
+  actif: true
+  url: "https://careers.mclaren.com/positions"
+
+- nom: Etihad Airways
+  pays: UAE
+  ville: Abu Dhabi
+  secteur: Aérien
+  domaine: IT / Cloud & Infrastructure
+  interet: 5
+  actif: true
+  url: "https://careers.smartrecruiters.com/EtihadAirways5"
+
+- nom: Air France
+  pays: France
+  ville: Roissy
+  secteur: Aérien
+  domaine: IT / Cloud & Infrastructure
+  interet: 4
+  actif: true
+  url: "https://recrutement.airfrance.com/offre-de-emploi/liste-toutes-offres.aspx?all=1&mode=list"
+  suivant: "a[id$='_Pagination_linkSuivPage']"
+
+- nom: Johnson & Johnson
+  pays: variable
+  ville: variable
+  secteur: Pharmaceutique
+  domaine: IT / SI / Management
+  interet: 4
+  actif: true
+  url: "https://www.careers.jnj.com/en/jobs/?search=&country=&origin=global"
+
+- nom: Groupe ADP
+  pays: France
+  ville: Roissy / Orly
+  secteur: Aéroportuaire
+  domaine: IT / Systèmes d'information
+  interet: 4   # Roissy 4, Orly 3
+  actif: true
+  url: "https://groupeadp-recrute.talent-soft.com/offre-de-emploi/liste-offres.aspx"
+  suivant: "a[id$='_Pagination_linkSuivPage']"
+
+- nom: Scuderia Ferrari
+  pays: Italie
+  ville: Maranello
+  secteur: Sport automobile
+  domaine: IT / Software F1
+  interet: 3
+  actif: true
+  url: "https://jobs.ferrari.com/search/?createNewAlert=false&q=&optionsFacetsDD_country=&optionsFacetsDD_customfield1="
+
+- nom: Emirates
+  pays: UAE
+  ville: Dubaï
+  secteur: Aérien
+  domaine: IT / Cloud & Infrastructure
+  interet: 3
+  actif: true
+  url: "https://www.emiratesgroupcareers.com/search-and-apply/"
+
+- nom: Airbus
+  pays: France
+  ville: Toulouse
+  secteur: Aéronautique
+  domaine: IT / Cloud, Cybersécurité
+  interet: 3
+  actif: true
+  url: "https://ag.wd3.myworkdayjobs.com/fr-FR/Airbus"
+
+- nom: Cadillac F1
+  pays: USA
+  ville: Fishers (Indiana)
+  secteur: Automobile
+  domaine: IT / Data & Software
+  interet: 3
+  actif: true
+  url: "https://careers.cadillacf1team.com/positions/"
+
+- nom: Akamai
+  pays: France / US / Japon
+  ville: Paris / Cambridge / Tokyo
+  secteur: Cloud / CDN / GRC
+  domaine: Cloud / Réseau / Cybersécurité
+  interet: 3
+  actif: true
+  url: "https://jobs.akamai.com/en/sites/CX_1/jobs?mode=location"
+
+- nom: TSMC
+  pays: variable
+  ville: variable
+  secteur: Semiconducteur
+  domaine: IT / SI / Management
+  interet: 3
+  actif: true
+  url: "https://careers.tsmc.com/en_US/careers/SearchJobs"
+
+- nom: DGFiP
+  pays: France
+  ville: Paris
+  secteur: Secteur public
+  domaine: DevOps / Ops / Data
+  interet: 2
+  actif: true
+  url: "https://choisirleservicepublic.gouv.fr/nos-offres/"
+
+- nom: YSL (Kering)
+  pays: France
+  ville: Paris
+  secteur: Luxe
+  domaine: IT / Data
+  interet: 2
+  actif: true
+  url: "https://careers.kering.com/careers?start=0&sort_by=hot"
+
+- nom: Splunk - Cisco
+  pays: France / US
+  ville: Paris / San José
+  secteur: Software
+  domaine: Observabilité / Cloud / Réseau
+  interet: 2
+  actif: true
+  url: "https://careers.cisco.com/global/en/splunk/search-page"
+
+- nom: Dassault Systèmes
+  pays: France
+  ville: Vélizy
+  secteur: Software
+  domaine: Cloud / DevOps
+  interet: 1
+  actif: true
+  url: "https://www.3ds.com/careers/jobs"
