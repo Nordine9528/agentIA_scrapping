@@ -38,6 +38,7 @@
   actif: true
   url: "https://recrutement.airfrance.com/offre-de-emploi/liste-toutes-offres.aspx?all=1&mode=list"
   suivant: "a[id$='_Pagination_linkSuivPage']"
+  description: ".ts-block-1, .ts-block-2, .ts-block-3"
 
 - nom: Johnson & Johnson
   pays: variable
@@ -57,6 +58,7 @@
   actif: true
   url: "https://groupeadp-recrute.talent-soft.com/offre-de-emploi/liste-offres.aspx"
   suivant: "a[id$='_Pagination_linkSuivPage']"
+  description: ".ts-block-1, .ts-block-2, .ts-block-3"
 
 - nom: Scuderia Ferrari
   pays: Italie

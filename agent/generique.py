@@ -1,6 +1,6 @@
 import re
 from collections import defaultdict
-from urllib.parse import urljoin
+from urllib.parse import urljoin, urlsplit, urlunsplit, parse_qsl, urlencode
 from bs4 import BeautifulSoup
 import html as html_lib
 import json
@@ -33,8 +33,9 @@ def trouver_carte(lien, liens: list):
 def trouver_titre(lien, liens: list) -> str:
     texte = lien.get_text(" ", strip=True)
     if texte and not DETAILS.match(texte):
-        source = lien.find(["h2", "h3", "h4"]) or lien
-        return " ".join(source.get_text(" ").split())
+        entete = lien.find(["h2", "h3", "h4"])
+        source = entete.get_text(" ") if entete else next(lien.stripped_strings)
+        return " ".join(source.split())
     carte = trouver_carte(lien, liens)
     entete = carte.find(["h2", "h3", "h4", "h5"])
     if entete and entete.get_text(strip=True):
@@ -70,7 +71,7 @@ def detecter_offres(html: str, url_page: str, entreprise: str) -> list[dict]:
     offres = {}
     for lien in meilleur:
         titre = trouver_titre(lien, meilleur)
-        url = urljoin(url_page, lien["href"])
+        url = nettoyer_url(urljoin(url_page, lien["href"]))
         if not titre or url in offres:
             continue
         offres[url] = {
@@ -106,8 +107,10 @@ def lister_offres(page, site: dict) -> list[dict]:
     return list(offres.values())
 
 
-def extraire_description(html: str) -> str:
+def extraire_description(html: str, selecteur: str = None) -> str:
     soup = BeautifulSoup(html, "html.parser")
+    if selecteur:
+        return "\n\n".join(b.get_text("\n", strip=True) for b in soup.select(selecteur))
     for script in soup.find_all("script", type="application/ld+json"):
         try:
             donnees = json.loads(script.string or "")
@@ -117,12 +120,17 @@ def extraire_description(html: str) -> str:
             if isinstance(bloc, dict) and bloc.get("@type") == "JobPosting":
                 texte = html_lib.unescape(bloc.get("description") or "")
                 return BeautifulSoup(texte, "html.parser").get_text("\n", strip=True)
-    for zone in soup.select("nav, header, footer, script, style, form"):
+    for zone in soup.select("nav, header, footer, script, style"):
         zone.decompose()
     return (soup.find("main") or soup.body or soup).get_text("\n", strip=True)
 
 
-def lire_description(page, offre: dict) -> str:
+def lire_description(page, offre: dict, site: dict) -> str:
     page.goto(offre["url"], wait_until="domcontentloaded")
     page.wait_for_timeout(3000)
-    return extraire_description(page.content())
+    return extraire_description(page.content(), site.get("description"))
+
+def nettoyer_url(url: str) -> str:
+    parties = urlsplit(url)
+    params = [(c, v) for c, v in parse_qsl(parties.query, keep_blank_values=True) if c != "page"]
+    return str(urlunsplit(parties._replace(query=urlencode(params))))

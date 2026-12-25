@@ -1,0 +1,58 @@
+postes:        # au moins un de ces mots dans le titre
+  - cloud
+  - devops
+  - sre
+  - site reliability
+  - platform engineer
+  - infrastructure
+  - système
+  - systems engineer
+  - réseau
+  - network
+  - télécom
+  - splunk
+  - observabilité
+  - observability
+  - monitoring
+  - mlops
+  - machine learning
+  - software engineer
+  - développeur
+  - python
+  - informatique
+  - it
+  - technical account manager
+  - po
+  - principal
+  - product owner
+
+exclus:        # un seul de ces mots élimine l'offre
+  - senior
+  - director
+  - directeur
+  - vice president
+  - head of
+  - retail
+  - sales
+  - mécanicien
+  - bâtiment
+
+competences:   # 1 = notions, 3 = point fort (étape 17)
+  splunk: 3
+  openstack: 3
+  linux: 3
+  grafana: 2
+  prometheus: 2
+  ci/cd: 2
+  terraform: 2
+  docker: 2
+  kubernetes: 2
+  python: 3
+  tcp/ip: 2
+  netflow: 2
+  syslog: 2
+  api rest: 3
+  jenkins: 1
+  powershell: 2
+  java: 2
+  mlops: 1
