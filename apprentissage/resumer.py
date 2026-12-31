@@ -5,6 +5,8 @@ import time
 import ollama
 from annoter import lire_annotations
 from offres import charger
+import shutil
+import subprocess
 
 MODELE = "gemma3:4b"
 FICHIER = "data/apprentissage/resumes.json"
@@ -29,6 +31,20 @@ def enregistrer_resumes(resumes):
         json.dump(resumes, f, ensure_ascii=False, indent=2)
     os.replace(FICHIER + ".tmp", FICHIER)
 
+def demarrer_ollama():
+    """Lance le serveur Ollama s'il ne tourne pas déjà."""
+    programme = shutil.which("ollama") or os.path.expandvars(r"%LOCALAPPDATA%\Programs\Ollama\ollama.exe")
+    for essai in range(15):
+        try:
+            ollama.list()
+            return
+        except ConnectionError:
+            if essai == 0:
+                print("Démarrage d'Ollama...")
+                subprocess.Popen([programme, "serve"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            time.sleep(2)
+    raise SystemExit("Ollama ne répond pas : lance l'application Ollama puis réessaie.")
+
 def resumer(offre):
     reponse = ollama.chat(
         model=MODELE,
@@ -46,6 +62,9 @@ def main():
     reste = [o for o in charger("data/offres.json")
              if o["id"] not in resumes and o["id"] not in annotations and o.get("description")]
     print(len(reste), "offres à résumer")
+    if not reste:
+        return
+    demarrer_ollama()
     for i, offre in enumerate(reste, 1):
         debut = time.time()
         resumes[offre["id"]] = resumer(offre)

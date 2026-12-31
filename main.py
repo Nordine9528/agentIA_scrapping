@@ -1,13 +1,25 @@
-from agent.collecte import collecter
-import json
+import subprocess
+import sys
 from collections import Counter
+from agent.chemins import RACINE
+from agent.collecte import collecter
+
+def lancer(*arguments):
+    try:
+        subprocess.run([sys.executable, *arguments], cwd=RACINE)
+    except KeyboardInterrupt:
+        print("\nÉtape arrêtée.")
 
 if __name__ == "__main__":
-    offres = collecter(limite=80)
+    if "--sans-collecte" not in sys.argv:
+        print("=== 1/3 Collecte des offres ===")
+        offres = collecter(limite=80)
+        for entreprise, nb in Counter(o["entreprise"] for o in offres).most_common():
+            print(f"{entreprise}: {nb}")
+        print(f"Total: {len(offres)}")
 
-    compteur = Counter(offre["entreprise"] for offre in offres)
+    print("=== 2/3 Résumés (Ctrl+C pour passer à l'interface) ===")
+    lancer("apprentissage/resumer.py")
 
-    for entreprise, nb in compteur.most_common():
-        print(f"{entreprise}: {nb}")
-
-    print(f"Total: {len(offres)}")
+    print("=== 3/3 Interface (Ctrl+C pour quitter) ===")
+    lancer("-m", "streamlit", "run", "apprentissage/interface.py", "--server.address", "localhost")
