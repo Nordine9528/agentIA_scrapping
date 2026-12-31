@@ -1,6 +1,8 @@
 import streamlit as st
 from annoter import enregistrer, lire_annotations, ordonner
 from offres import charger
+from fiche import fiche
+from resumer import lire_resumes
 """
 streamlit run apprentissage/interface.py --server.address localhost
 a lancer dans un terminal
@@ -51,5 +53,18 @@ colonnes[2].button("Non", on_click=repondre, args=(offre, 0), shortcut="N", widt
 colonnes[3].button("Passer", on_click=repondre, args=(offre, None), shortcut="P", width="stretch")
 colonnes[4].button("Revenir", on_click=revenir, disabled=position == 0, width="stretch")
 
-with st.container(height=500):
+resume = fiche(offre)
+annees = resume["experience"]
+st.write("**Lieu :**", resume["lieu"])
+st.write("**Contrat :**", resume["contrat"])
+st.write("**Expérience :**", f"{annees} ans" if annees else "non précisée")
+st.write("**Tes compétences citées :**", ", ".join(resume["competences"]) or "aucune")
+texte = lire_resumes().get(offre["id"])
+if texte:
+    st.markdown(texte)
+else:
+    st.info("Pas encore de résumé : voici le début de l'offre.")
+    st.text(resume["missions"] or "(pas de description)")
+
+with st.expander("Description complète"):
     st.text(offre.get("description") or "(pas de description)")

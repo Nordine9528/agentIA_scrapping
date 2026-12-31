@@ -3,7 +3,7 @@ import json
 from collections import Counter
 
 if __name__ == "__main__":
-    offres = collecter(limite=20)
+    offres = collecter(limite=80)
 
     compteur = Counter(offre["entreprise"] for offre in offres)
 
