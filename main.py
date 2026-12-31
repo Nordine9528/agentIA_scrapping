@@ -12,14 +12,17 @@ def lancer(*arguments):
 
 if __name__ == "__main__":
     if "--sans-collecte" not in sys.argv:
-        print("=== 1/3 Collecte des offres ===")
+        print("=== 1/4 Collecte des offres ===")
         offres = collecter(limite=80)
         for entreprise, nb in Counter(o["entreprise"] for o in offres).most_common():
             print(f"{entreprise}: {nb}")
         print(f"Total: {len(offres)}")
 
-    print("=== 2/3 Résumés (Ctrl+C pour passer à l'interface) ===")
+    print("=== 2/4 Résumés (Ctrl+C pour passer à l'interface) ===")
     lancer("apprentissage/resumer.py")
 
-    print("=== 3/3 Interface (Ctrl+C pour quitter) ===")
+    print("=== 3/4 Interface (Ctrl+C pour passer à l'entrainement) ===")
     lancer("-m", "streamlit", "run", "apprentissage/interface.py", "--server.address", "localhost")
+
+    print("=== 4/4 Entraînement ===")
+    lancer("apprentissage/entrainer.py")
