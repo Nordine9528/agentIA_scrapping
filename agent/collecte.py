@@ -13,12 +13,16 @@ def collecter(limite=None) -> list[dict]:
         navigateur = p.chromium.launch(headless=True)
         page = navigateur.new_page()
         for site in sites:
+
             if not site.get("actif", True):
                 continue
+
+            if "nom" not in site or "url" not in site:
+                print("IGNORÉ, nom ou url manquant :", site)
+                continue
             try:
-                trouvees = lister_offres(page, site)
-                offres = [o for o in trouvees if titre_interessant(o["titre"], profil)][:limite]
-                print(site["nom"], ":", len(offres), "gardées sur", len(trouvees))
+                offres = lister_offres(page, site, lambda titre: titre_interessant(titre, profil), limite)
+                print(site["nom"], ":", len(offres), "offres retenues")
                 for offre in offres:
                     offre["description"] = lire_description(page, offre, site)
                     print("  ", len(offre["description"]), "caractères |", offre["titre"])

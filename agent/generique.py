@@ -17,7 +17,7 @@ SUIVANT = ", ".join([
 
 POSTULER = re.compile(r"^(apply|postuler|save|login)", re.I)
 DETAILS = re.compile(r"^(view|see|voir|en savoir|learn more|read more|more|details|détails)", re.I)
-BLOCAGE = re.compile(r"just a moment|access denied|captcha|are you a robot", re.I)
+BLOCAGE = re.compile(r"just a moment|access denied|captcha|are you a robot|security check", re.I)
 
 def signature(lien) -> tuple:
     chaine = [lien, *list(lien.parents)[:3]]
@@ -72,7 +72,7 @@ def detecter_offres(html: str, url_page: str, entreprise: str) -> list[dict]:
     for lien in meilleur:
         titre = trouver_titre(lien, meilleur)
         url = nettoyer_url(urljoin(url_page, lien["href"]))
-        if not titre or url in offres:
+        if not titre or url in offres or "changefacet" in url:
             continue
         offres[url] = {
             "id": url,
@@ -91,20 +91,24 @@ def ouvrir(page, site: dict) -> None:
     if BLOCAGE.search(page.title()):
         raise RuntimeError("le site refuse les robots : " + page.title())
 
-def lister_offres(page, site: dict) -> list[dict]:
-    offres = {}
+def lister_offres(page, site: dict, garder, limite=None) -> list[dict]:
     ouvrir(page, site)
-    for numero in range(site.get("pages_max", 5)):
-        avant = len(offres)
-        for offre in detecter_offres(page.content(), page.url, site["nom"]):
-            offres[offre["url"]] = offre
-        print(site["nom"], "| page", numero + 1, "|", len(offres), "offres")
+    vues, gardees = {}, {}
+    trouvees = detecter_offres(page.content(), page.url, site["nom"])
+    for numero in range(site.get("pages_max", 50)):
+        for offre in trouvees:
+            vues[offre["url"]] = offre
+            if garder(offre["titre"]):
+                gardees[offre["url"]] = offre
+        print(site["nom"], "| page", numero + 1, "|", len(gardees), "gardées sur", len(vues), "vues")
         bouton = page.locator(site.get("suivant", SUIVANT))
-        if len(offres) == avant or bouton.count() == 0:
+        if (limite and len(gardees) >= limite) or bouton.count() == 0:
             break
         bouton.first.evaluate("el => el.click()")
-        page.wait_for_timeout(5000)
-    return list(offres.values())
+        trouvees = attendre_nouvelles(page, site, vues)
+        if not trouvees:
+            break
+    return list(gardees.values())[:limite]
 
 
 def extraire_description(html: str, selecteur: str = None) -> str:
@@ -128,9 +132,21 @@ def extraire_description(html: str, selecteur: str = None) -> str:
 def lire_description(page, offre: dict, site: dict) -> str:
     page.goto(offre["url"], wait_until="domcontentloaded")
     page.wait_for_timeout(3000)
-    return extraire_description(page.content(), site.get("description"))
+    texte = extraire_description(page.content(), site.get("description"))
+    if len(texte) < 500 and BLOCAGE.search(texte):
+        raise RuntimeError("le site bloque la lecture des offres")
+    return texte
 
 def nettoyer_url(url: str) -> str:
     parties = urlsplit(url)
     params = [(c, v) for c, v in parse_qsl(parties.query, keep_blank_values=True) if c != "page"]
     return str(urlunsplit(parties._replace(query=urlencode(params))))
+
+
+def attendre_nouvelles(page, site: dict, offres: dict) -> list[dict]:
+    for essai in range(5):
+        page.wait_for_timeout(3000)
+        trouvees = detecter_offres(page.content(), page.url, site["nom"])
+        if any(o["url"] not in offres for o in trouvees):
+            return trouvees
+    return []

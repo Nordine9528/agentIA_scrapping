@@ -25,6 +25,7 @@ postes:        # au moins un de ces mots dans le titre
   - po
   - principal
   - product owner
+  - responsable
 
 exclus:        # un seul de ces mots élimine l'offre
   - senior
@@ -36,9 +37,12 @@ exclus:        # un seul de ces mots élimine l'offre
   - sales
   - mécanicien
   - bâtiment
+  - cybersécurité
+  - sécurité
 
 competences:   # 1 = notions, 3 = point fort (étape 17)
   splunk: 3
+  management: 2
   openstack: 3
   linux: 3
   grafana: 2
