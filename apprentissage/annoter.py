@@ -19,6 +19,7 @@ def lire_annotations():
 
 
 def enregistrer(annotations):
+    os.makedirs("data/apprentissage", exist_ok=True)
     with open(FICHIER + ".tmp", "w", encoding="utf-8") as f:
         json.dump(annotations, f, ensure_ascii=False, indent=2)
     os.replace(FICHIER + ".tmp", FICHIER)

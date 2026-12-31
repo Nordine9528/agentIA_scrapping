@@ -1,15 +1,15 @@
 """Chargement et nettoyage des offres + variables calculées à la main."""
 import json
 import re
-from collections import Counter
+from collections import defaultdict
+from pathlib import Path
+import yaml
 
 # Ton intérêt /5 par entreprise (repris de ton tableau de suivi). À modifier librement.
-INTERET = {
-    "mercedes": 5, "mclaren": 5, "etihad": 5, "air france": 4, "johnson": 4,
-    "adp": 4, "ferrari": 3, "emirates": 3, "airbus": 3, "cadillac": 3,
-    "akamai": 3, "tsmc": 3, "dgfip": 2, "ysl": 2, "splunk": 2, "cisco": 2,
-    "dassault": 1,
-}
+SITES = Path(__file__).resolve().parent.parent / "config" / "sites.yaml"
+INTERET = {site["nom"]: site["interet"]
+           for site in yaml.safe_load(SITES.read_text(encoding="utf-8"))
+           if "nom" in site and "interet" in site}
 INTERET_DEFAUT = 2.5
 
 
@@ -23,11 +23,13 @@ def charger(*chemins):
     offres = list(offres.values())
 
     # Une même description sur plusieurs offres = le scraper a lu la page liste.
-    nb = Counter(o.get("description") or "" for o in offres)
+    titres = defaultdict(set)
+    for o in offres:
+        titres[o.get("description") or ""].add(o["titre"])
     ratees = 0
     for o in offres:
         d = o.get("description") or ""
-        if d and (nb[d] > 1 or re.match(r"We have \d+ open positions", d)):
+        if d and (len(titres[d]) > 1 or re.match(r"We have \d+ open positions", d)):
             o["description"] = ""
             ratees += 1
     if ratees:
@@ -36,8 +38,7 @@ def charger(*chemins):
 
 
 def interet(entreprise):
-    e = entreprise.lower()
-    return next((note for cle, note in INTERET.items() if cle in e), INTERET_DEFAUT)
+    return INTERET.get(entreprise, INTERET_DEFAUT)
 
 
 def annees_experience(texte):
