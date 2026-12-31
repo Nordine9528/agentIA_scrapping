@@ -55,19 +55,22 @@ def noter_groupe(liens: list) -> float:
     bonus = 3 if sum(bool(INDICE_URL.search(u)) for u in urls) > len(urls) / 2 else 1
     return nombre * longueur * bonus
 
-def detecter_offres(html: str, url_page: str, entreprise: str) -> list[dict]:
+def detecter_offres(html: str, url_page: str, entreprise: str, selecteur: str = None) -> list[dict]:
     soup = BeautifulSoup(html, "html.parser")
     for zone in soup.select("nav, header, footer, script, style"):
         zone.decompose()
-    groupes = defaultdict(list)
-    for lien in soup.find_all("a", href=True):
-        if POSTULER.match(lien.get_text(" ", strip=True)):
-            continue
-        if not lien["href"].startswith(("#", "javascript:", "mailto:")):
-            groupes[signature(lien)].append(lien)
-    meilleur = max(groupes.values(), key=noter_groupe, default=[])
-    if noter_groupe(meilleur) == 0:
-        return []
+    if selecteur:
+        meilleur = soup.select(selecteur)
+    else:
+        groupes = defaultdict(list)
+        for lien in soup.find_all("a", href=True):
+            if POSTULER.match(lien.get_text(" ", strip=True)):
+                continue
+            if not lien["href"].startswith(("#", "javascript:", "mailto:")):
+                groupes[signature(lien)].append(lien)
+        meilleur = max(groupes.values(), key=noter_groupe, default=[])
+        if noter_groupe(meilleur) == 0:
+            return []
     offres = {}
     for lien in meilleur:
         titre = trouver_titre(lien, meilleur)
@@ -94,7 +97,7 @@ def ouvrir(page, site: dict) -> None:
 def lister_offres(page, site: dict, garder, limite=None) -> list[dict]:
     ouvrir(page, site)
     vues, gardees = {}, {}
-    trouvees = detecter_offres(page.content(), page.url, site["nom"])
+    trouvees = detecter_offres(page.content(), page.url, site["nom"], site.get("liens"))
     for numero in range(site.get("pages_max", 50)):
         for offre in trouvees:
             vues[offre["url"]] = offre
@@ -146,7 +149,7 @@ def nettoyer_url(url: str) -> str:
 def attendre_nouvelles(page, site: dict, offres: dict) -> list[dict]:
     for essai in range(5):
         page.wait_for_timeout(3000)
-        trouvees = detecter_offres(page.content(), page.url, site["nom"])
+        trouvees = detecter_offres(page.content(), page.url, site["nom"], site.get("liens"))
         if any(o["url"] not in offres for o in trouvees):
             return trouvees
     return []

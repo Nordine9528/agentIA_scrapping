@@ -85,7 +85,7 @@
   secteur: Aéronautique
   domaine: IT / Cloud
   interet: 3
-  actif: true
+  actif: false
   url: "https://ag.wd3.myworkdayjobs.com/fr-FR/Airbus"
   attendre: "a[data-automation-id='jobTitle']"
 
@@ -123,7 +123,10 @@
   domaine: DevOps / Ops / Data
   interet: 2
   actif: true
-  url: "https://choisirleservicepublic.gouv.fr/nos-offres/filtres/organisme/974/"
+  url: "https://choisirleservicepublic.gouv.fr/nos-offres/filtres/domaine/3522/organisme/974/"
+  liens: ".fr-card--offer h3 a"
+  suivant: ".fr-pagination__link--next[href]"
+  description: ".col-left.rte"
 
 - nom: YSL (Kering)
   pays: France
@@ -160,6 +163,9 @@
   interet: 2
   actif: true
   url: "https://choisirleservicepublic.gouv.fr/nos-offres/filtres/organisme/417/"
+  liens: ".fr-card--offer h3 a"
+  suivant: ".fr-pagination__link--next[href]"
+  description: ".col-left.rte"
 
 - nom: ENSEA
   pays: France
@@ -169,3 +175,6 @@
   interet: 3
   actif: true
   url: "https://choisirleservicepublic.gouv.fr/nos-offres/filtres/organisme/879/"
+  liens: ".fr-card--offer h3 a"
+  suivant: ".fr-pagination__link--next[href]"
+  description: ".col-left.rte"
